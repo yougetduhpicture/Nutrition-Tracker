@@ -3,10 +3,11 @@ type CalorieDisplayProps = {
     dailyGoal: number;
 };
 
-const CalorieDisplay = ({ caloriesToday }: CalorieDisplayProps) => {
+const CalorieDisplay = ({ caloriesToday, dailyGoal }: CalorieDisplayProps) => {
     return (
         <div>
             <h3>Calories today: {caloriesToday}</h3>
+            <h3>Goal: {dailyGoal}</h3>
         </div>
     );
 };
