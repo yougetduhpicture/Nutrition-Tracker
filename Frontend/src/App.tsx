@@ -15,7 +15,20 @@ function App() {
     setPhoto(file);
   };
 
-  const handleClick = () => {
+  const handleClick = async () => {
+    if (!photo) return; // nothing selected yet
+    const formData = new FormData();
+    formData.append("image", photo); // "image" is the field name the backend reads
+
+    const res = await fetch("http://localhost:8000/meals", {
+      method: "POST",
+      body: formData,
+
+    });
+
+    if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+    const meal = await res.json();
+    setCaloriesToday(meal + caloriesToday)
 
   }
 
