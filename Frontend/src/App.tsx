@@ -20,15 +20,16 @@ function App() {
     const formData = new FormData();
     formData.append("image", photo); // "image" is the field name the backend reads
 
-    const res = await fetch("http://localhost:8000/meals", {
+    const res = await fetch("http://localhost:8000/api/meals/analyze", {
       method: "POST",
       body: formData,
 
     });
-
+    
     if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
     const meal = await res.json();
-    setCaloriesToday(meal + caloriesToday)
+    console.log(meal);
+    setCaloriesToday(prev => prev + meal.total_kcal)
 
   }
 
