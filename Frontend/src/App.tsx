@@ -9,6 +9,7 @@ function App() {
   const [photo, setPhoto] = useState <File | null>(null);
   const [caloriesToday, setCaloriesToday] = useState<number>(0);
   const dailyGoal = 2000;
+  const [isAnalysing, setIsAnalysing] = useState(false);
 
   const handlePhoto = (file: File) => {
     console.log(file.name, file.type, `${Math.round(file.size / 1024)} KB`);
@@ -17,7 +18,10 @@ function App() {
 
   const handleClick = async () => {
     if (!photo) return; // nothing selected yet
-    const formData = new FormData();
+      setIsAnalysing(true);
+    try {
+
+      const formData = new FormData();
     formData.append("image", photo); // "image" is the field name the backend reads
 
     const res = await fetch("http://localhost:8000/api/meals/analyze", {
@@ -30,7 +34,9 @@ function App() {
     const meal = await res.json();
     console.log(meal);
     setCaloriesToday(prev => prev + meal.total_kcal)
-
+  } finally {
+    setIsAnalysing(false);
+  }
   }
 
    return (
@@ -38,6 +44,7 @@ function App() {
       <PhotoCapture onPhoto={handlePhoto} />
       {photo && <p>Got {photo.name}</p>}
       <LogButton handleClick={handleClick}></LogButton>
+      {isAnalysing && <p>Analysing...</p>}
       <CalorieDisplay caloriesToday={caloriesToday} dailyGoal={dailyGoal}/>
 
     </main>
