@@ -8,7 +8,7 @@ from schemas import MealAnalysis
 load_dotenv()
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 PROMPT = """You are a nutritionist. Identify every food item in this photo.
 For each item, estimate the portion weight in grams, calories and macros.
@@ -24,6 +24,7 @@ async def analyze_food(image_bytes: bytes, mime_type: str) -> MealAnalysis:
         ],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
+            thinking_config=types.ThinkingConfig(thinking_budget=0),
             response_schema=MealAnalysis,
         ),
     )

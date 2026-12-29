@@ -2,9 +2,11 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from google.genai import errors
 from pydantic import ValidationError
+import time
 
 from schemas import MealAnalysis
 from services.ai_connect import analyze_food
+
 
 app = FastAPI()
 
@@ -29,10 +31,16 @@ async def analyze_meal(image: UploadFile = File(...)):
         raise HTTPException(413, "Image too large")
 
     try:
-        return await analyze_food(data, image.content_type)
+        start = time.perf_counter()
+        result = await analyze_food(data, image.content_type)
+        print(f"Gemini took {time.perf_counter() - start:.1f}s")
+        return result
+    
     except errors.APIError as e:
+        print("Gemini API error:", e.code, e.message)
         if e.code == 429:
             raise HTTPException(429, "Daily AI limit reached, try again later")
         raise HTTPException(502, "AI service error")
-    except ValidationError:
+    except ValidationError as e:
+        print("Validation error:", e)
         raise HTTPException(502, "AI returned an unexpected format")
