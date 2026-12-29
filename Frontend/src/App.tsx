@@ -24,7 +24,7 @@ function App() {
       const formData = new FormData();
     formData.append("image", photo); // "image" is the field name the backend reads
 
-    const res = await fetch("http://localhost:8000/api/meals/analyze", {
+    const res = await fetch("/api/meals/analyze", {
       method: "POST",
       body: formData,
 
